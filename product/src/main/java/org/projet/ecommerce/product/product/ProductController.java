@@ -3,6 +3,10 @@ package org.projet.ecommerce.product.product;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/products")
 @RequiredArgsConstructor
+@Tag(name = "Product", description = "Product management APIs with CQRS pattern")
 public class ProductController {
 
     private final ProductService service;
@@ -27,6 +32,15 @@ public class ProductController {
 
 
     @PostMapping
+    @Operation(
+        summary = "Create a new product",
+        description = "Creates a new product using CQRS command pattern. Sends CreateProductCommand to Axon Server."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Product created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid input"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     public ResponseEntity<Integer> createProduct(
             @RequestBody @Valid ProductRequest request
     ) {
@@ -45,6 +59,15 @@ public class ProductController {
     }
 
     @PostMapping("/purchase")
+    @Operation(
+        summary = "Purchase products",
+        description = "Updates product quantities using CQRS command pattern for bulk purchase"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Products purchased successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid purchase request"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     public ResponseEntity<List<ProductPurchaseResponse>> purchaseProducts(
             @RequestBody List<ProductPurchaseRequest> request
     ) {
@@ -60,6 +83,15 @@ public class ProductController {
     }
 
     @GetMapping("/{product-id}")
+    @Operation(
+        summary = "Get product by ID",
+        description = "Retrieves a product by ID using CQRS query pattern"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Product found"),
+        @ApiResponse(responseCode = "404", description = "Product not found"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     public ResponseEntity<ProductResponse> findById(
             @PathVariable("product-id") Integer productId
     ) {
@@ -72,16 +104,16 @@ public class ProductController {
     }
 
     @GetMapping
-    @Retry(name = "myRetry", fallbackMethod = "fallback")
-    @RateLimiter(name = "myRateLimiter", fallbackMethod = "fallback")
-    @CircuitBreaker(name = "productmicroService", fallbackMethod = "fallback")
+    @Operation(
+        summary = "Get all products",
+        description = "Retrieves all products using CQRS query pattern"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Products retrieved successfully"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     public ResponseEntity<List<ProductResponse>> findAll() {
-        // return ResponseEntity.ok(service.findAll());
-        // Using CQRS
-        return ResponseEntity.ok((List<ProductResponse>) queryGateway.query(
-                new org.projet.ecommerce.product.product.cqrs.projections.GetAllProductsQuery(),
-                org.axonframework.messaging.responsetypes.ResponseTypes.instanceOf(List.class)
-        ).join());
+        return ResponseEntity.ok(service.findAll());
     }
 
     public ResponseEntity<List<ProductResponse>> fallback(Exception e) {

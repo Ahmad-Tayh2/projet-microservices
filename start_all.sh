@@ -8,7 +8,7 @@ start_service() {
     nohup $BASE_DIR/$name/mvnw -f $BASE_DIR/$name/pom.xml spring-boot:run > $BASE_DIR/$name.log 2>&1 &
 }
 
-start_service "fig-server" 8888
+start_service "config-server" 8888
 sleep 20
 start_service "discovery" 8761
 sleep 20

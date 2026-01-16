@@ -43,9 +43,6 @@ public class OrderController {
   }
 
   @GetMapping
-  @Retry(name = "myRetry", fallbackMethod = "fallback")
-  @RateLimiter(name = "myRateLimiter", fallbackMethod = "fallback")
-  @CircuitBreaker(name = "ordermicroService", fallbackMethod = "fallback")
   public ResponseEntity<List<OrderResponse>> findAll() {
     // return ResponseEntity.ok(this.service.findAllOrders());
     return ResponseEntity.ok(queryGateway.query(

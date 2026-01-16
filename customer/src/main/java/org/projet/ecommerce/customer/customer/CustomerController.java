@@ -6,6 +6,10 @@ import java.util.List;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/customers")
 @RequiredArgsConstructor
+@Tag(name = "Customer", description = "Customer management APIs with CQRS pattern")
 public class CustomerController {
 
   private final CustomerService service;
@@ -28,6 +33,15 @@ public class CustomerController {
   private final org.axonframework.queryhandling.QueryGateway queryGateway;
 
   @PostMapping
+  @Operation(
+      summary = "Create a new customer",
+      description = "Creates a new customer using CQRS command pattern with MongoDB projection"
+  )
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Customer created successfully"),
+      @ApiResponse(responseCode = "400", description = "Invalid input"),
+      @ApiResponse(responseCode = "500", description = "Internal server error")
+  })
   public ResponseEntity<String> createCustomer(
       @RequestBody @Valid CustomerRequest request
   ) {
@@ -59,9 +73,6 @@ public class CustomerController {
   }
 
   @GetMapping
-  @Retry(name = "myRetry", fallbackMethod = "fallback")
-  @RateLimiter(name = "myRateLimiter", fallbackMethod = "fallback")
-  @CircuitBreaker(name = "customermicroService", fallbackMethod = "fallback")
   public ResponseEntity<List<CustomerResponse>> findAll() {
     // return ResponseEntity.ok(this.service.findAllCustomers());
     return ResponseEntity.ok(queryGateway.query(

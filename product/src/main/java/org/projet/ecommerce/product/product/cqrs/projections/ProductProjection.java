@@ -21,7 +21,6 @@ public class ProductProjection {
 
     private final ProductRepository repository;
     private final ProductMapper mapper;
-    private final jakarta.persistence.EntityManager entityManager;
 
     @EventHandler
     @org.springframework.transaction.annotation.Transactional
@@ -34,7 +33,7 @@ public class ProductProjection {
                 .price(event.price())
                 .categoryId(event.categoryId())
                 .build();
-        entityManager.persist(product);
+        repository.save(product);
     }
 
     @EventHandler
@@ -46,13 +45,15 @@ public class ProductProjection {
     }
 
     @QueryHandler
-    public java.util.List handle(GetAllProductsQuery query) {
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public java.util.List<ProductResponse> handle(GetAllProductsQuery query) {
         return repository.findAll().stream()
                 .map(mapper::toProductResponse)
                 .collect(Collectors.toList());
     }
 
     @QueryHandler
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public ProductResponse handle(GetProductByIdQuery query) {
         return repository.findById(query.id())
                 .map(mapper::toProductResponse)
