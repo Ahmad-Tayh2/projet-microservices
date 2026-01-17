@@ -30,3 +30,49 @@ spring:
               uri: lb:http://PAYMENT-SERVICE
               predicates:
                 - Path=/api/v1/payments/**
+            # Swagger UI routes for each service
+            - id: product-service-swagger
+              uri: lb://PRODUCT-SERVICE
+              predicates:
+                - Path=/product-service/v3/api-docs/**
+              filters:
+                - RewritePath=/product-service/(?<segment>.*), /$\{segment}
+            - id: customer-service-swagger
+              uri: lb://CUSTOMER-SERVICE
+              predicates:
+                - Path=/customer-service/v3/api-docs/**
+              filters:
+                - RewritePath=/customer-service/(?<segment>.*), /$\{segment}
+            - id: order-service-swagger
+              uri: lb://ORDER-SERVICE
+              predicates:
+                - Path=/order-service/v3/api-docs/**
+              filters:
+                - RewritePath=/order-service/(?<segment>.*), /$\{segment}
+            - id: payment-service-swagger
+              uri: lb://PAYMENT-SERVICE
+              predicates:
+                - Path=/payment-service/v3/api-docs/**
+              filters:
+                - RewritePath=/payment-service/(?<segment>.*), /$\{segment}
+            - id: notification-service-swagger
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/notification-service/v3/api-docs/**
+              filters:
+                - RewritePath=/notification-service/(?<segment>.*), /$\{segment}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui/index.html
+    urls:
+      - name: Product Service
+        url: /product-service/v3/api-docs
+      - name: Customer Service
+        url: /customer-service/v3/api-docs
+      - name: Order Service
+        url: /order-service/v3/api-docs
+      - name: Payment Service
+        url: /payment-service/v3/api-docs
+      - name: Notification Service
+        url: /notification-service/v3/api-docs

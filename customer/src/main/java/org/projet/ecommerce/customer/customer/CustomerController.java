@@ -6,6 +6,10 @@ import java.util.List;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,31 +25,60 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/customers")
 @RequiredArgsConstructor
+@Tag(name = "Customer", description = "Customer management APIs with CQRS pattern")
 public class CustomerController {
 
   private final CustomerService service;
+  private final org.axonframework.commandhandling.gateway.CommandGateway commandGateway;
+  private final org.axonframework.queryhandling.QueryGateway queryGateway;
 
   @PostMapping
+  @Operation(
+      summary = "Create a new customer",
+      description = "Creates a new customer using CQRS command pattern with MongoDB projection"
+  )
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Customer created successfully"),
+      @ApiResponse(responseCode = "400", description = "Invalid input"),
+      @ApiResponse(responseCode = "500", description = "Internal server error")
+  })
   public ResponseEntity<String> createCustomer(
       @RequestBody @Valid CustomerRequest request
   ) {
-    return ResponseEntity.ok(this.service.createCustomer(request));
+    // return ResponseEntity.ok(this.service.createCustomer(request));
+    String id = java.util.UUID.randomUUID().toString();
+    commandGateway.sendAndWait(org.projet.ecommerce.customer.customer.cqrs.commands.CreateCustomerCommand.builder()
+            .id(id)
+            .firstname(request.firstname())
+            .lastname(request.lastname())
+            .email(request.email())
+            .address(request.address())
+            .build());
+    return ResponseEntity.ok(id);
   }
 
   @PutMapping
   public ResponseEntity<Void> updateCustomer(
       @RequestBody @Valid CustomerRequest request
   ) {
-    this.service.updateCustomer(request);
+    // this.service.updateCustomer(request);
+    commandGateway.sendAndWait(org.projet.ecommerce.customer.customer.cqrs.commands.UpdateCustomerCommand.builder()
+            .id(request.id())
+            .firstname(request.firstname())
+            .lastname(request.lastname())
+            .email(request.email())
+            .address(request.address())
+            .build());
     return ResponseEntity.accepted().build();
   }
 
   @GetMapping
-  @Retry(name = "myRetry", fallbackMethod = "fallback")
-  @RateLimiter(name = "myRateLimiter", fallbackMethod = "fallback")
-  @CircuitBreaker(name = "customermicroService", fallbackMethod = "fallback")
   public ResponseEntity<List<CustomerResponse>> findAll() {
-    return ResponseEntity.ok(this.service.findAllCustomers());
+    // return ResponseEntity.ok(this.service.findAllCustomers());
+    return ResponseEntity.ok(queryGateway.query(
+            new org.projet.ecommerce.customer.customer.cqrs.projections.GetAllCustomersQuery(),
+            org.axonframework.messaging.responsetypes.ResponseTypes.multipleInstancesOf(CustomerResponse.class)
+    ).join());
   }
 
   @GetMapping("/exists/{customer-id}")
@@ -59,7 +92,11 @@ public class CustomerController {
   public ResponseEntity<CustomerResponse> findById(
       @PathVariable("customer-id") String customerId
   ) {
-    return ResponseEntity.ok(this.service.findById(customerId));
+    // return ResponseEntity.ok(this.service.findById(customerId));
+    return ResponseEntity.ok(queryGateway.query(
+            new org.projet.ecommerce.customer.customer.cqrs.projections.GetCustomerByIdQuery(customerId),
+            org.axonframework.messaging.responsetypes.ResponseTypes.instanceOf(CustomerResponse.class)
+    ).join());
   }
 
   @DeleteMapping("/{customer-id}")

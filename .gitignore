@@ -1,1 +1,5 @@
 .idea
+config-server.log
+config.log
+/*.log
+*.tmp
