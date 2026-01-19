@@ -8,12 +8,8 @@ public class OrderLineMapper {
     public OrderLine toOrderLine(OrderLineRequest request) {
         return OrderLine.builder()
                 .id(request.id())
+                .orderId(request.orderId())
                 .productId(request.productId())
-                .order(
-                        Order.builder()
-                                .id(request.orderId())
-                                .build()
-                )
                 .quantity(request.quantity())
                 .build();
     }

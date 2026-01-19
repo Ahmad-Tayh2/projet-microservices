@@ -1,6 +1,7 @@
 package org.projet.ecommerce.product.product.cqrs.projections;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.queryhandling.QueryHandler;
 import org.projet.ecommerce.product.category.Category;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductProjection {
@@ -25,6 +27,18 @@ public class ProductProjection {
     @EventHandler
     @org.springframework.transaction.annotation.Transactional
     public void on(ProductCreatedEvent event) {
+        log.info("=================================================");
+        log.info("Processing ProductCreatedEvent:");
+        log.info("  ID: {}", event.id());
+        log.info("  Name: {}", event.name());
+        log.info("  CategoryId: {}", event.categoryId());
+        log.info("=================================================");
+
+        if (event.categoryId() == null || event.categoryId() == 0) {
+            log.error("❌ INVALID CATEGORY ID: {}", event.categoryId());
+            throw new IllegalArgumentException("Category ID cannot be null or zero");
+        }
+
         Product product = Product.builder()
                 .id(event.id())
                 .name(event.name())
@@ -33,7 +47,9 @@ public class ProductProjection {
                 .price(event.price())
                 .categoryId(event.categoryId())
                 .build();
+
         repository.save(product);
+        log.info("✅ Product saved successfully with ID: {}", product.getId());
     }
 
     @EventHandler

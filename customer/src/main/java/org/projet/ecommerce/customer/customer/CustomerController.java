@@ -12,6 +12,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.axonframework.messaging.responsetypes.ResponseTypes;
+import org.projet.ecommerce.customer.customer.cqrs.projections.GetAllCustomersQuery;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -74,11 +76,12 @@ public class CustomerController {
 
   @GetMapping
   public ResponseEntity<List<CustomerResponse>> findAll() {
-    // return ResponseEntity.ok(this.service.findAllCustomers());
-    return ResponseEntity.ok(queryGateway.query(
-            new org.projet.ecommerce.customer.customer.cqrs.projections.GetAllCustomersQuery(),
-            org.axonframework.messaging.responsetypes.ResponseTypes.multipleInstancesOf(CustomerResponse.class)
-    ).join());
+    CustomerListResponse response = queryGateway.query(
+            new GetAllCustomersQuery(),
+            ResponseTypes.instanceOf(CustomerListResponse.class)
+    ).join();
+
+    return ResponseEntity.ok(response.getCustomers());
   }
 
   @GetMapping("/exists/{customer-id}")
