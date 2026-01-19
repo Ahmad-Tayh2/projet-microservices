@@ -31,7 +31,6 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 public class Payment {
 
   @Id
-  @GeneratedValue
   private Integer id;
 
   private BigDecimal amount;

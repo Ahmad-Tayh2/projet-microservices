@@ -44,11 +44,12 @@ public class OrderController {
 
   @GetMapping
   public ResponseEntity<List<OrderResponse>> findAll() {
-    // return ResponseEntity.ok(this.service.findAllOrders());
-    return ResponseEntity.ok(queryGateway.query(
+    OrderListResponse response = queryGateway.query(
             new org.projet.ecommerce.order.order.cqrs.projections.GetAllOrdersQuery(),
-            org.axonframework.messaging.responsetypes.ResponseTypes.multipleInstancesOf(OrderResponse.class)
-    ).join());
+            org.axonframework.messaging.responsetypes.ResponseTypes.instanceOf(OrderListResponse.class)
+    ).join();
+
+    return ResponseEntity.ok(response.getOrders());
   }
 
   @GetMapping("/{order-id}")

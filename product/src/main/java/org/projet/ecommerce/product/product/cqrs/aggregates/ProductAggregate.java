@@ -24,23 +24,43 @@ public class ProductAggregate {
     private Integer categoryId;
 
     public ProductAggregate() {
-        // Required by Axon
+        System.out.println("🏗️ ProductAggregate: Empty constructor called");
     }
 
     @CommandHandler
     public ProductAggregate(CreateProductCommand command) {
-        AggregateLifecycle.apply(ProductCreatedEvent.builder()
-                .id(command.id())
-                .name(command.name())
-                .description(command.description())
-                .availableQuantity(command.availableQuantity())
-                .price(command.price())
-                .categoryId(command.categoryId())
-                .build());
+        System.out.println("========================================");
+        System.out.println("📦 ProductAggregate: Handling CreateProductCommand");
+        System.out.println("  ID: " + command.id());
+        System.out.println("  Name: " + command.name());
+        System.out.println("  CategoryId: " + command.categoryId());
+        System.out.println("========================================");
+
+        try {
+            ProductCreatedEvent event = ProductCreatedEvent.builder()
+                    .id(command.id())
+                    .name(command.name())
+                    .description(command.description())
+                    .availableQuantity(command.availableQuantity())
+                    .price(command.price())
+                    .categoryId(command.categoryId())
+                    .build();
+
+            System.out.println("🚀 Applying ProductCreatedEvent: " + event);
+            AggregateLifecycle.apply(event);
+            System.out.println("✅ Event applied successfully");
+
+        } catch (Exception e) {
+            System.err.println("❌ ERROR in ProductAggregate CommandHandler:");
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     @CommandHandler
     public void handle(UpdateProductQuantityCommand command) {
+        System.out.println("📦 Handling UpdateProductQuantityCommand for ID: " + command.id());
+
         if (this.availableQuantity < command.quantity()) {
             throw new RuntimeException("Insufficient stock");
         }
@@ -49,12 +69,20 @@ public class ProductAggregate {
 
     @EventSourcingHandler
     public void on(ProductCreatedEvent event) {
+        System.out.println("========================================");
+        System.out.println("📥 ProductAggregate: Handling ProductCreatedEvent");
+        System.out.println("  ID: " + event.id());
+        System.out.println("  Name: " + event.name());
+        System.out.println("========================================");
+
         this.id = event.id();
         this.name = event.name();
         this.description = event.description();
         this.availableQuantity = event.availableQuantity();
         this.price = event.price();
         this.categoryId = event.categoryId();
+
+        System.out.println("✅ Aggregate state updated");
     }
 
     @EventSourcingHandler

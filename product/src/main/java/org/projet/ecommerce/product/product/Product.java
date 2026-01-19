@@ -1,10 +1,6 @@
 package org.projet.ecommerce.product.product;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,5 +24,6 @@ public class Product {
     private String description;
     private double availableQuantity;
     private BigDecimal price;
+    @Column(name = "category_id", nullable = false)
     private Integer categoryId;
 }

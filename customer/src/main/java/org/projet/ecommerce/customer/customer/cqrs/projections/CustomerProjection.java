@@ -3,10 +3,7 @@ package org.projet.ecommerce.customer.customer.cqrs.projections;
 import lombok.RequiredArgsConstructor;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.queryhandling.QueryHandler;
-import org.projet.ecommerce.customer.customer.Customer;
-import org.projet.ecommerce.customer.customer.CustomerRepository;
-import org.projet.ecommerce.customer.customer.CustomerResponse;
-import org.projet.ecommerce.customer.customer.CustomerMapper;
+import org.projet.ecommerce.customer.customer.*;
 import org.projet.ecommerce.customer.customer.cqrs.events.CustomerCreatedEvent;
 import org.projet.ecommerce.customer.customer.cqrs.events.CustomerUpdatedEvent;
 import org.springframework.stereotype.Component;
@@ -45,10 +42,11 @@ public class CustomerProjection {
     }
 
     @QueryHandler
-    public List<CustomerResponse> handle(GetAllCustomersQuery query) {
-        return repository.findAll().stream()
+    public CustomerListResponse handle(GetAllCustomersQuery query) {
+        List<CustomerResponse> customers = repository.findAll().stream()
                 .map(mapper::fromCustomer)
                 .collect(Collectors.toList());
+        return new CustomerListResponse(customers);
     }
 
     @QueryHandler
